@@ -21,3 +21,20 @@ Related SigmaOS **tools** repositories:
 - [SigmaOS-codexcli](../SigmaOS-codexcli/README.md) — OpenAI Codex CLI integration for SigmaOS
 - [SigmaOS-crewai](../SigmaOS-crewai/README.md) — CrewAI multi-agent orchestration for SigmaOS
 - [SigmaOS-cryptomator](../SigmaOS-cryptomator/README.md) — Cryptomator vault management for SigmaOS
+
+## Commands
+
+```sh
+usage: sigmaos-element <command> [args]
+commands:
+  init <server-url> <username>   create config (https:// homeserver)
+  show                          server, user, room count
+  api-url                       Matrix client API base URL
+  room add <id> [alias] [enc]   add room (!id:server, optional #alias, 'enc' = encrypted)
+  room remove <id>
+  rooms                         list rooms
+  encrypted                     list encrypted rooms
+  token                         check ELEMENT_TOKEN is set (never prints it)
+  validate-alias <alias>        validate a #room:server alias
+  path                          config file path
+```
