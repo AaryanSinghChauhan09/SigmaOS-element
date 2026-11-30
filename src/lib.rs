@@ -119,4 +119,89 @@ mod tests {
         // Assert
         assert_eq!(result, Err(ElementError::DuplicateRoom("!abc:sigmaos.org".to_string())));
     }
+
+    #[test]
+    fn test_empty_room_id_rejected() {
+        // Arrange
+        let mut cfg = ElementConfig::new("https://matrix.sigmaos.org", "user").unwrap();
+
+        // Act
+        let result = cfg.add_room(MatrixRoom { id: "  ".to_string(), alias: None, encrypted: false });
+
+        // Assert
+        assert_eq!(result, Err(ElementError::EmptyRoomId));
+    }
+
+    #[test]
+    fn test_validate_room_alias_valid() {
+        // Arrange / Act
+        let result = validate_room_alias("#general:sigmaos.org");
+
+        // Assert
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_validate_room_alias_missing_hash() {
+        // Arrange / Act
+        let result = validate_room_alias("general:sigmaos.org");
+
+        // Assert
+        assert_eq!(result, Err(ElementError::EmptyRoomId));
+    }
+
+    #[test]
+    fn test_validate_room_alias_missing_colon() {
+        // Arrange / Act
+        let result = validate_room_alias("#general");
+
+        // Assert
+        assert_eq!(result, Err(ElementError::EmptyRoomId));
+    }
+
+    #[test]
+    fn test_encrypted_rooms_filter() {
+        // Arrange
+        let mut cfg = ElementConfig::new("https://matrix.sigmaos.org", "user").unwrap();
+        cfg.add_room(MatrixRoom { id: "!enc1:sigmaos.org".to_string(), alias: None, encrypted: true }).unwrap();
+        cfg.add_room(MatrixRoom { id: "!plain1:sigmaos.org".to_string(), alias: None, encrypted: false }).unwrap();
+        cfg.add_room(MatrixRoom { id: "!enc2:sigmaos.org".to_string(), alias: None, encrypted: true }).unwrap();
+
+        // Act
+        let encrypted = cfg.encrypted_rooms();
+
+        // Assert
+        assert_eq!(encrypted.len(), 2);
+    }
+
+    #[test]
+    fn test_matrix_api_url_trailing_slash() {
+        // Arrange
+        let cfg = ElementConfig::new("https://matrix.sigmaos.org/", "user").unwrap();
+
+        // Act
+        let url = cfg.matrix_api_url();
+
+        // Assert
+        assert_eq!(url, "https://matrix.sigmaos.org/_matrix/client/v3");
+    }
+
+    #[test]
+    fn test_room_with_alias() {
+        // Arrange
+        let mut cfg = ElementConfig::new("https://matrix.sigmaos.org", "user").unwrap();
+        let room = MatrixRoom {
+            id: "!abc:sigmaos.org".to_string(),
+            alias: Some("#general:sigmaos.org".to_string()),
+            encrypted: true,
+        };
+
+        // Act
+        cfg.add_room(room).unwrap();
+        let retrieved = cfg.rooms.get("!abc:sigmaos.org").unwrap();
+
+        // Assert
+        assert_eq!(retrieved.alias, Some("#general:sigmaos.org".to_string()));
+        assert!(retrieved.encrypted);
+    }
 }
