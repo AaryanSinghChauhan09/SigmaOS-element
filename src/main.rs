@@ -14,7 +14,9 @@ fn state_path() -> PathBuf {
     let base = env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
-            let mut p = env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/tmp"));
+            let mut p = env::var_os("HOME")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("/tmp"));
             p.push(".local/state");
             p
         });
@@ -41,7 +43,8 @@ fn save(cfg: &ElementConfig) -> Result<(), String> {
 }
 
 fn need_cfg() -> Result<ElementConfig, String> {
-    load().ok_or_else(|| "no config — run: sigmaos-element init <server-url> <username>".to_string())
+    load()
+        .ok_or_else(|| "no config — run: sigmaos-element init <server-url> <username>".to_string())
 }
 
 fn usage() -> ! {
@@ -50,7 +53,9 @@ fn usage() -> ! {
     eprintln!("  init <server-url> <username>   create config (https:// homeserver)");
     eprintln!("  show                          server, user, room count");
     eprintln!("  api-url                       Matrix client API base URL");
-    eprintln!("  room add <id> [alias] [enc]   add room (!id:server, optional #alias, 'enc' = encrypted)");
+    eprintln!(
+        "  room add <id> [alias] [enc]   add room (!id:server, optional #alias, 'enc' = encrypted)"
+    );
     eprintln!("  room remove <id>");
     eprintln!("  rooms                         list rooms");
     eprintln!("  encrypted                     list encrypted rooms");
@@ -90,12 +95,19 @@ fn main() {
                     return Err("usage: sigmaos-element room add <id> [alias] [enc]".into());
                 }
                 let mut cfg = need_cfg()?;
-                let alias = args.get(3).filter(|a| !a.is_empty() && *a != "enc").cloned();
+                let alias = args
+                    .get(3)
+                    .filter(|a| !a.is_empty() && *a != "enc")
+                    .cloned();
                 if let Some(a) = &alias {
                     validate_room_alias(a).map_err(|e| e.to_string())?;
                 }
                 let encrypted = args.iter().any(|a| a == "enc" || a == "encrypted");
-                let room = MatrixRoom { id: args[2].clone(), alias, encrypted };
+                let room = MatrixRoom {
+                    id: args[2].clone(),
+                    alias,
+                    encrypted,
+                };
                 cfg.add_room(room).map_err(|e| e.to_string())?;
                 save(&cfg)?;
                 println!("room '{}' added", args[2]);
@@ -114,9 +126,12 @@ fn main() {
             ("rooms", _) => {
                 let cfg = need_cfg()?;
                 for r in cfg.rooms.values() {
-                    println!("{} {} {}", r.id,
+                    println!(
+                        "{} {} {}",
+                        r.id,
                         r.alias.as_deref().unwrap_or("-"),
-                        if r.encrypted { "[encrypted]" } else { "" });
+                        if r.encrypted { "[encrypted]" } else { "" }
+                    );
                 }
             }
             ("encrypted", _) => {
@@ -125,12 +140,10 @@ fn main() {
                     println!("{}", r.id);
                 }
             }
-            ("token", _) => {
-                match ElementConfig::access_token_from_env() {
-                    Some(_) => println!("ELEMENT_TOKEN is set"),
-                    None => println!("ELEMENT_TOKEN is NOT set"),
-                }
-            }
+            ("token", _) => match ElementConfig::access_token_from_env() {
+                Some(_) => println!("ELEMENT_TOKEN is set"),
+                None => println!("ELEMENT_TOKEN is NOT set"),
+            },
             ("validate-alias", Some(alias)) => {
                 validate_room_alias(alias).map_err(|e| e.to_string())?;
                 println!("valid");

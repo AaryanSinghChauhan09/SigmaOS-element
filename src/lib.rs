@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
-use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use thiserror::Error;
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -33,7 +33,10 @@ pub struct ElementConfig {
 }
 
 impl ElementConfig {
-    pub fn new(server_url: impl Into<String>, username: impl Into<String>) -> Result<Self, ElementError> {
+    pub fn new(
+        server_url: impl Into<String>,
+        username: impl Into<String>,
+    ) -> Result<Self, ElementError> {
         let server_url = server_url.into();
         if !server_url.starts_with("https://") {
             return Err(ElementError::InvalidServerUrl);
@@ -63,7 +66,10 @@ impl ElementConfig {
 
     /// Returns the homeserver URL for the /_matrix/client/v3 API.
     pub fn matrix_api_url(&self) -> String {
-        format!("{}/_matrix/client/v3", self.server_url.trim_end_matches('/'))
+        format!(
+            "{}/_matrix/client/v3",
+            self.server_url.trim_end_matches('/')
+        )
     }
 
     pub fn encrypted_rooms(&self) -> Vec<&MatrixRoom> {
@@ -111,13 +117,25 @@ mod tests {
     fn test_duplicate_room_rejected_aaa() {
         // Arrange
         let mut cfg = ElementConfig::new("https://matrix.sigmaos.org", "user").unwrap();
-        cfg.add_room(MatrixRoom { id: "!abc:sigmaos.org".to_string(), alias: None, encrypted: true }).unwrap();
+        cfg.add_room(MatrixRoom {
+            id: "!abc:sigmaos.org".to_string(),
+            alias: None,
+            encrypted: true,
+        })
+        .unwrap();
 
         // Act
-        let result = cfg.add_room(MatrixRoom { id: "!abc:sigmaos.org".to_string(), alias: None, encrypted: false });
+        let result = cfg.add_room(MatrixRoom {
+            id: "!abc:sigmaos.org".to_string(),
+            alias: None,
+            encrypted: false,
+        });
 
         // Assert
-        assert_eq!(result, Err(ElementError::DuplicateRoom("!abc:sigmaos.org".to_string())));
+        assert_eq!(
+            result,
+            Err(ElementError::DuplicateRoom("!abc:sigmaos.org".to_string()))
+        );
     }
 
     #[test]
@@ -126,7 +144,11 @@ mod tests {
         let mut cfg = ElementConfig::new("https://matrix.sigmaos.org", "user").unwrap();
 
         // Act
-        let result = cfg.add_room(MatrixRoom { id: "  ".to_string(), alias: None, encrypted: false });
+        let result = cfg.add_room(MatrixRoom {
+            id: "  ".to_string(),
+            alias: None,
+            encrypted: false,
+        });
 
         // Assert
         assert_eq!(result, Err(ElementError::EmptyRoomId));
@@ -163,9 +185,24 @@ mod tests {
     fn test_encrypted_rooms_filter() {
         // Arrange
         let mut cfg = ElementConfig::new("https://matrix.sigmaos.org", "user").unwrap();
-        cfg.add_room(MatrixRoom { id: "!enc1:sigmaos.org".to_string(), alias: None, encrypted: true }).unwrap();
-        cfg.add_room(MatrixRoom { id: "!plain1:sigmaos.org".to_string(), alias: None, encrypted: false }).unwrap();
-        cfg.add_room(MatrixRoom { id: "!enc2:sigmaos.org".to_string(), alias: None, encrypted: true }).unwrap();
+        cfg.add_room(MatrixRoom {
+            id: "!enc1:sigmaos.org".to_string(),
+            alias: None,
+            encrypted: true,
+        })
+        .unwrap();
+        cfg.add_room(MatrixRoom {
+            id: "!plain1:sigmaos.org".to_string(),
+            alias: None,
+            encrypted: false,
+        })
+        .unwrap();
+        cfg.add_room(MatrixRoom {
+            id: "!enc2:sigmaos.org".to_string(),
+            alias: None,
+            encrypted: true,
+        })
+        .unwrap();
 
         // Act
         let encrypted = cfg.encrypted_rooms();
