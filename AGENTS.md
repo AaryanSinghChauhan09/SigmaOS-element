@@ -16,3 +16,7 @@ Element/Matrix client config manager (rooms, servers, env-var tokens) in Rust.
 
 ## Testing
 Run: cargo test
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-element-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
