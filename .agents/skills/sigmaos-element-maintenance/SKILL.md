@@ -1,6 +1,6 @@
 ---
 name: sigmaos-element-maintenance
-description: Maintain SigmaOS-element (system): Element/Matrix client config manager (rooms, servers, env-var tokens) in Rust
+description: "Maintain SigmaOS-element (system): Element/Matrix client config manager (rooms, servers, env-var tokens) in Rust"
 ---
 
 # SigmaOS-element Maintenance & Parity Skill
