@@ -4,3 +4,6 @@ description = "Element/Matrix client config manager (rooms, servers, env-var tok
 category = "tools"
 license = "GPL-3.0-or-later"
 language = "rust"
+
+[maturity]
+status = "implemented"
