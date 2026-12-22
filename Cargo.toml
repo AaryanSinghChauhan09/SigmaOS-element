@@ -3,7 +3,7 @@ name = "sigmaos-element"
 version = "0.1.0"
 edition = "2021"
 authors = ["SigmaOS Project"]
-description = "Element/Matrix client config manager in Rust"
+description = "Element/Matrix client config manager (rooms, servers, env-var tokens) in Rust"
 license = "GPL-3.0-or-later"
 readme = "README.md"
 
