@@ -6,7 +6,7 @@ Element/Matrix client config manager (rooms, servers, env-var tokens) in Rust
 
 SigmaOS-element is a SigmaOS component. **Language:** rust · **Category:** tools
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-element`
 
 **Depends on:** (none)
 

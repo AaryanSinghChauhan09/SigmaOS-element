@@ -5,5 +5,9 @@ category = "tools"
 license = "GPL-3.0-or-later"
 language = "rust"
 
+[contract]
+provides = ["sigmaos-element"]
+depends_on = []
+
 [maturity]
 status = "implemented"
