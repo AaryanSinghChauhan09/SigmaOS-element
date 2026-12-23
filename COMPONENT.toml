@@ -1,7 +1,7 @@
 [component]
 name = "SigmaOS-element"
 description = "Element/Matrix client config manager (rooms, servers, env-var tokens) in Rust"
-category = "tools"
+category = "Messaging"
 license = "GPL-3.0-or-later"
 language = "rust"
 
